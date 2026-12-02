@@ -1,0 +1,3 @@
+=== Kernel Environment ===
+BOOT_IMAGE=/boot/vmlinuz-6.8.0-149-generic root=UUID=dd2f557a-f197-4c03-b92f-388032f5101e ro quiet splash nomodeset vt.handoff=7
+Not affected

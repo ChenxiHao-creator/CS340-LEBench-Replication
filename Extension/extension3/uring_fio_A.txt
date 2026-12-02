@@ -1,0 +1,31 @@
+uring_read: (g=0): rw=randread, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=io_uring, iodepth=32
+fio-3.28
+Starting 1 process
+
+uring_read: (groupid=0, jobs=1): err= 0: pid=4574: Wed Dec  2 12:50:47 2026
+  read: IOPS=247k, BW=964MiB/s (1011MB/s)(14.1GiB/15001msec)
+    slat (nsec): min=479, max=130614, avg=3438.78, stdev=1282.04
+    clat (usec): min=22, max=4689, avg=125.62, stdev=113.14
+     lat (usec): min=23, max=4693, avg=129.13, stdev=113.14
+    clat percentiles (usec):
+     |  1.00th=[  100],  5.00th=[  106], 10.00th=[  110], 20.00th=[  113],
+     | 30.00th=[  116], 40.00th=[  117], 50.00th=[  119], 60.00th=[  121],
+     | 70.00th=[  124], 80.00th=[  127], 90.00th=[  137], 95.00th=[  145],
+     | 99.00th=[  169], 99.50th=[  184], 99.90th=[ 2606], 99.95th=[ 2704],
+     | 99.99th=[ 2966]
+   bw (  KiB/s): min=968800, max=1002952, per=100.00%, avg=987607.45, stdev=11386.47, samples=29
+   iops        : min=242200, max=250738, avg=246901.86, stdev=2846.62, samples=29
+  lat (usec)   : 50=0.01%, 100=1.06%, 250=98.74%, 500=0.01%, 750=0.01%
+  lat (msec)   : 2=0.01%, 4=0.19%, 10=0.01%
+  cpu          : usr=12.31%, sys=87.47%, ctx=2131, majf=0, minf=43
+  IO depths    : 1=0.1%, 2=0.1%, 4=0.1%, 8=0.1%, 16=0.1%, 32=100.0%, >=64=0.0%
+     submit    : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.0%, 64=0.0%, >=64=0.0%
+     complete  : 0=0.0%, 4=100.0%, 8=0.0%, 16=0.0%, 32=0.1%, 64=0.0%, >=64=0.0%
+     issued rwts: total=3703120,0,0,0 short=0,0,0,0 dropped=0,0,0,0
+     latency   : target=0, window=0, percentile=100.00%, depth=32
+
+Run status group 0 (all jobs):
+   READ: bw=964MiB/s (1011MB/s), 964MiB/s-964MiB/s (1011MB/s-1011MB/s), io=14.1GiB (15.2GB), run=15001-15001msec
+
+Disk stats (read/write):
+  nvme0n1: ios=3677892/51, merge=0/17, ticks=215103/9, in_queue=215114, util=71.36%

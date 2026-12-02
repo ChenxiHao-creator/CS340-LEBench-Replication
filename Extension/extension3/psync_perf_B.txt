@@ -1,0 +1,16 @@
+
+ Performance counter stats for 'taskset -c 0 fio --name=sync_read --filename=/tmp/uring_testfile --rw=randread --bs=4k --size=64m --ioengine=psync --direct=0 --runtime=15 --time_based --group_reporting':
+
+     5,958,421,975      cpu_atom/cycles/                                                        (0.03%)
+     6,347,249,667      cpu_core/cycles/                                                        (99.97%)
+     3,936,675,241      cpu_atom/instructions/           #    0.66  insn per cycle              (0.03%)
+     7,633,965,757      cpu_core/instructions/           #    1.20  insn per cycle              (99.97%)
+        18,658,443      cpu_atom/dTLB-load-misses/                                              (0.03%)
+        33,081,849      cpu_core/dTLB-load-misses/                                              (99.97%)
+
+      15.287880809 seconds time elapsed
+
+       0.469517000 seconds user
+       1.307564000 seconds sys
+
+

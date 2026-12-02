@@ -1,0 +1,16 @@
+
+ Performance counter stats for 'taskset -c 0 fio --name=uring_read --filename=/tmp/uring_testfile --rw=randread --bs=4k --size=64m --ioengine=io_uring --iodepth=32 --direct=0 --runtime=15 --time_based --group_reporting':
+
+    46,092,787,036      cpu_atom/cycles/                                                        (0.00%)
+    67,449,117,095      cpu_core/cycles/                                                        (100.00%)
+    39,072,644,462      cpu_atom/instructions/           #    0.85  insn per cycle              (0.00%)
+    79,003,528,948      cpu_core/instructions/           #    1.17  insn per cycle              (100.00%)
+       176,192,834      cpu_atom/dTLB-load-misses/                                              (0.00%)
+       400,922,267      cpu_core/dTLB-load-misses/                                              (100.00%)
+
+      15.262864990 seconds time elapsed
+
+       3.261851000 seconds user
+      11.855385000 seconds sys
+
+
