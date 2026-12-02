@@ -1,0 +1,14 @@
+# started on Tue Dec  1 23:20:10 2026
+
+
+ Performance counter stats for 'env LEBENCH_DIR=/home/deng/LEBench_i1/ taskset -c 0 ./OS_Eval 0 4.15.0-041500-generic':
+
+    1011233.402652      task-clock (msec)         #    0.482 CPUs utilized          
+ 3,039,487,106,816      cycles                    #    3.006 GHz                    
+ 4,337,505,264,036      instructions              #    1.43  insn per cycle         
+       200,700,909      context-switches          #    0.198 M/sec                  
+       157,616,679      page-faults               #    0.156 M/sec                  
+         1,066,729      cpu/event=0xcb,umask=0x01/ #    0.001 M/sec                  
+
+    2099.812553738 seconds time elapsed
+
