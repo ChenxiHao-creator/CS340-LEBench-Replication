@@ -1,0 +1,67 @@
+scope,family,variant,baseline_A_ns,penalty_pct_mean,penalty_pct_std,n_machines
+kernel-4.15 (main),epoll,epoll,1564.8,72.34,20.11,2
+kernel-4.15 (main),epoll,epoll big,360182.8,-4.13,10.71,2
+kernel-4.15 (main),fork,big fork,1955822.2,-21.09,43.46,2
+kernel-4.15 (main),fork,fork,120464.8,-13.79,39.98,2
+kernel-4.15 (main),fork,huge fork,4024505.0,-21.32,36.79,2
+kernel-4.15 (main),mmap,big mmap,808.5,180.60,159.97,2
+kernel-4.15 (main),mmap,huge mmap,602.2,251.47,78.57,2
+kernel-4.15 (main),mmap,mid mmap,817.5,170.05,158.63,2
+kernel-4.15 (main),mmap,small mmap,797.2,178.30,141.41,2
+kernel-4.15 (main),munmap,big munmap,175236.8,-23.09,46.62,2
+kernel-4.15 (main),munmap,huge munmap,1393992.8,-9.69,30.19,2
+kernel-4.15 (main),munmap,mid munmap,8092.2,-12.50,41.12,2
+kernel-4.15 (main),munmap,small munmap,2969.8,9.75,55.55,2
+kernel-4.15 (main),page fault,big page fault,3318.0,10.76,36.35,2
+kernel-4.15 (main),page fault,huge page fault,2823.5,49.71,15.49,2
+kernel-4.15 (main),page fault,mid page fault,2827.0,1.86,40.93,2
+kernel-4.15 (main),page fault,small page fault,1869.5,22.92,67.50,2
+kernel-4.15 (main),poll,poll,1099.5,106.70,45.16,2
+kernel-4.15 (main),poll,poll big,230051.8,0.55,10.79,2
+kernel-4.15 (main),read,big read,598353.2,-23.51,39.81,2
+kernel-4.15 (main),read,huge read,23143546.2,0.25,9.04,2
+kernel-4.15 (main),read,mid read,3235.5,29.77,54.26,2
+kernel-4.15 (main),read,small read,626.8,173.40,134.95,2
+kernel-4.15 (main),recv,big recv,13697.0,-12.49,40.73,2
+kernel-4.15 (main),recv,recv,792.0,110.69,67.07,2
+kernel-4.15 (main),select,select,1100.5,106.73,44.78,2
+kernel-4.15 (main),select,select big,211764.8,3.18,14.48,2
+kernel-4.15 (main),send,big send,10697.0,-8.07,39.42,2
+kernel-4.15 (main),send,send,684.2,163.63,114.76,2
+kernel-4.15 (main),write,big write,1293323.8,-18.69,40.48,2
+kernel-4.15 (main),write,huge write,16774227.8,-15.21,25.83,2
+kernel-4.15 (main),write,mid write,9630.8,-3.16,47.33,2
+kernel-4.15 (main),write,small write,1490.0,121.05,136.29,2
+kernel-6.8 (out of paper scope),epoll,epoll,604.7,38.97,0.00,1
+kernel-6.8 (out of paper scope),epoll,epoll big,118485.0,-0.86,0.00,1
+kernel-6.8 (out of paper scope),fork,big fork,1274272.3,3.61,0.00,1
+kernel-6.8 (out of paper scope),fork,fork,39193.3,3.67,0.00,1
+kernel-6.8 (out of paper scope),fork,huge fork,3518938.7,-0.30,0.00,1
+kernel-6.8 (out of paper scope),mmap,big mmap,687.0,28.68,0.00,1
+kernel-6.8 (out of paper scope),mmap,huge mmap,670.3,29.44,0.00,1
+kernel-6.8 (out of paper scope),mmap,mid mmap,731.7,18.45,0.00,1
+kernel-6.8 (out of paper scope),mmap,small mmap,532.3,33.81,0.00,1
+kernel-6.8 (out of paper scope),munmap,big munmap,73887.7,2.75,0.00,1
+kernel-6.8 (out of paper scope),munmap,huge munmap,792478.7,6.78,0.00,1
+kernel-6.8 (out of paper scope),munmap,mid munmap,2813.7,11.28,0.00,1
+kernel-6.8 (out of paper scope),munmap,small munmap,836.0,34.37,0.00,1
+kernel-6.8 (out of paper scope),page fault,big page fault,1522.3,16.01,0.00,1
+kernel-6.8 (out of paper scope),page fault,huge page fault,1546.3,20.91,0.00,1
+kernel-6.8 (out of paper scope),page fault,mid page fault,1066.7,30.97,0.00,1
+kernel-6.8 (out of paper scope),page fault,small page fault,513.7,42.83,0.00,1
+kernel-6.8 (out of paper scope),poll,poll,319.0,67.08,0.00,1
+kernel-6.8 (out of paper scope),poll,poll big,47492.7,0.92,0.00,1
+kernel-6.8 (out of paper scope),read,big read,188828.0,1.09,0.00,1
+kernel-6.8 (out of paper scope),read,huge read,12268602.3,3.94,0.00,1
+kernel-6.8 (out of paper scope),read,mid read,1084.3,24.68,0.00,1
+kernel-6.8 (out of paper scope),read,small read,229.0,70.31,0.00,1
+kernel-6.8 (out of paper scope),recv,big recv,7385.7,13.35,0.00,1
+kernel-6.8 (out of paper scope),recv,recv,549.0,111.54,0.00,1
+kernel-6.8 (out of paper scope),select,select,383.7,63.16,0.00,1
+kernel-6.8 (out of paper scope),select,select big,47890.0,8.29,0.00,1
+kernel-6.8 (out of paper scope),send,big send,12167.0,8.01,0.00,1
+kernel-6.8 (out of paper scope),send,send,582.0,109.79,0.00,1
+kernel-6.8 (out of paper scope),write,big write,279855.7,1.91,0.00,1
+kernel-6.8 (out of paper scope),write,huge write,7170293.7,4.06,0.00,1
+kernel-6.8 (out of paper scope),write,mid write,2329.3,11.42,0.00,1
+kernel-6.8 (out of paper scope),write,small write,575.7,41.23,0.00,1
