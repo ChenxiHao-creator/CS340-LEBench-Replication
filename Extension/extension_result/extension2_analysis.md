@@ -1,8 +1,8 @@
 # E2 Analysis: Two LEBench Instances Sharing One Core (with perf evidence)
 
-Data: `logs/suhongyu/e3/state{X}_shared_run{N}_inst{i1,i2}.{log,_data.csv,_perf_stat.txt}` (B/C x 2 rounds x 2 instances = 24 files).
+Data: `Extension/extension_log/suhongyu/state{X}_shared_run{N}_inst{i1,i2}.{log,_data.csv,_perf_stat.txt}` (B/C x 2 rounds x 2 instances = 24 files).
 Solo baselines: `logs/suhongyu/stateX_*_data.csv`; group aggregated solo values from
-`docs/results/KPTI Latency & PCID Mitigation Results for Various Read Working Set Sizes.xlsx` (Dir2 Latency).
+`results/KPTI Latency & PCID Mitigation Results for Various Read Working Set Sizes.xlsx` (Dir2 Latency).
 
 ## Table 1. Shared-core Small Read vs solo baselines (this extension vs last time)
 

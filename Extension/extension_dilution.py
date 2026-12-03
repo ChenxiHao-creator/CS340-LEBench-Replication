@@ -13,7 +13,7 @@ import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.path.join(REPO_ROOT, "logs")
-OUT_DIR = os.path.join(REPO_ROOT, "docs", "results")
+OUT_DIR = os.path.join(REPO_ROOT, "Extension", "extension_result")
 
 # machine attribution: several member folders may hold runs of one machine.
 # (haochenxi/ holds copies of Su's state-A runs from the same VM)
@@ -172,7 +172,7 @@ def main():
         print(f"[6.8 ctrl] {fam:8s} {variant:16s} baseline {x:9.1f} ns  "
               f"penalty {y:+7.2f}%  +/-{sd:5.2f}%  (n={n} machine)")
 
-    csv_path = os.path.join(OUT_DIR, "extension_dilution_table.csv")
+    csv_path = os.path.join(OUT_DIR, "extension1_dilution_table.csv")
     with open(csv_path, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["scope", "family", "variant", "baseline_A_ns",
@@ -221,7 +221,7 @@ def main():
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(fontsize=8, ncol=2)
     fig.tight_layout()
-    png_path = os.path.join(OUT_DIR, "extension_dilution_curve.png")
+    png_path = os.path.join(OUT_DIR, "extension1_dilution_curve.png")
     fig.savefig(png_path)
     print(f"figure written: {png_path}")
 

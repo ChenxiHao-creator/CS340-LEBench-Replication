@@ -435,7 +435,7 @@ def main():
             df_cnt, highlight_cols=[6, 9, 10])
 
     if wb.sheetnames:
-        file_path = os.path.join(REPO_ROOT, "docs", "results", "Direction2_PCID_Analysis.xlsx")
+        file_path = os.path.join(REPO_ROOT, "results", "Direction2_PCID_Analysis.xlsx")
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
         wb.save(file_path)
         print(f"\nSuccess! Excel file generated at: {file_path}")

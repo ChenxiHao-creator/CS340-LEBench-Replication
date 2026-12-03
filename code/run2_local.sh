@@ -38,7 +38,7 @@ echo "======================================"
 echo "Starting local experiment (with perf): $TAG"
 echo "======================================"
 
-$WORKSPACE_DIR/scripts/precheck.sh >> $LOG_FILE 2>&1
+$WORKSPACE_DIR/code/precheck.sh >> $LOG_FILE 2>&1
 echo "[Starting LEBench...]" | tee -a $LOG_FILE
 
 cd "$LEBENCH_DIR"

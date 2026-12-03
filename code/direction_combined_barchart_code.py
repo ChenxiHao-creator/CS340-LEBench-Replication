@@ -5,10 +5,10 @@ import numpy as np
 
 # Anchor all paths to the repository root so the script works from any cwd.
 # Reads the workbook produced by direction_combined_table_code.py and writes
-# final figures into docs/results/.
+# final figures into results/.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-XLSX_PATH = os.path.join(BASE_DIR, 'docs', 'results', 'Direction2_PCID_Analysis.xlsx')
-OUT_DIR = os.path.join(BASE_DIR, 'docs', 'results')
+XLSX_PATH = os.path.join(BASE_DIR, 'results', 'Direction2_PCID_Analysis.xlsx')
+OUT_DIR = os.path.join(BASE_DIR, 'results')
 
 STATE_COLORS = {
     'A': '#2ca02c',

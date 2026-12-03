@@ -18,7 +18,7 @@ This project replicates results from the SOSP 2019 paper:
   see the upstream `LICENSE` file).
 
 The upstream LEBench benchmark is used **unmodified** and is **not**
-redistributed in this repository. `scripts/setup_lebench.sh` clones the
+redistributed in this repository. `code/setup_lebench.sh` clones the
 upstream repository and checks out the pinned commit above; build the
 benchmark with upstream's own makefile (`make -C TEST_DIR`, which compiles
 `OS_Eval.c` with `gcc -pthread -O0`).
@@ -26,7 +26,7 @@ benchmark with upstream's own makefile (`make -C TEST_DIR`, which compiles
 ## Our work
 
 Everything else in this repository — the runner/precheck/aggregation/plotting
-scripts under `scripts/`, the extensions under `Extension/`, and all
-documentation, logs and results under `docs/` and `logs/` — is the original
+scripts under `code/`, the extensions under `Extension/`, and all
+documentation, logs and results under `results/` and `logs/` — is the original
 work of the CS340 group listed in `README.md` §1 and is licensed under the
 MIT License (see `LICENSE`).

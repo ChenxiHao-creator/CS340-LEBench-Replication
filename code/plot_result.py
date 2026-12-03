@@ -128,7 +128,7 @@ def main():
                          ha='center', va=va, fontsize=8)
 
     plt.tight_layout()
-    out_path = 'docs/pti_pcid_overhead_chart.png'
+    out_path = 'results/pti_pcid_overhead_chart.png'
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     plt.savefig(out_path, dpi=300)
     print(f"✅ Chart successfully generated and saved as '{out_path}'")

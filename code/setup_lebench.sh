@@ -3,7 +3,7 @@
 # All inputs (benchmark source) are fetched by this script; nothing upstream is committed here.
 #
 # Usage:
-#   bash scripts/setup_lebench.sh
+#   bash code/setup_lebench.sh
 #
 # Overridable environment variables:
 #   LEBENCH_DIR    where to place the upstream repo   (default: ~/LEBench)

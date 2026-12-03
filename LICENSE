@@ -25,5 +25,5 @@ SOFTWARE.
 
 Note on the upstream benchmark (LEBench): this repository does NOT redistribute
 upstream LEBench source code. It is fetched at the pinned commit by
-scripts/setup_lebench.sh and is licensed separately by its authors under the
+code/setup_lebench.sh and is licensed separately by its authors under the
 Apache License, Version 2.0 (see NOTICE.md).
