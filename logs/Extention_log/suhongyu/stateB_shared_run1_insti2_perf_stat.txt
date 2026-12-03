@@ -1,0 +1,13 @@
+# started on Wed Dec  2 13:09:50 2026
+
+
+ Performance counter stats for 'env LEBENCH_DIR=/home/suhongyu/LEBench_i2/ taskset -c 0 ./OS_Eval 0 4.15.0-041500-generic':
+
+    2902423.970523      task-clock (msec)         #    0.494 CPUs utilized          
+ 3,892,614,373,910      cycles                    #    1.341 GHz                    
+ 4,424,170,470,650      instructions              #    1.14  insn per cycle         
+       200,645,219      context-switches          #    0.069 M/sec                  
+       157,524,673      page-faults               #    0.054 M/sec                  
+         3,383,897      cpu/event=0xcb,umask=0x01/ #    0.001 M/sec                  
+
+    5881.164925535 seconds time elapsed
