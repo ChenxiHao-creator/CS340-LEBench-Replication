@@ -13,7 +13,7 @@
 |---|---|---|---|
 | 郝晨熙 (Hao Chenxi) | 1240014126 | @ChenxiHao-creator | Repo setup, README, Extension E1 (KPTI dilution curve), logs |
 | 邓雯煊 (Deng Wenxuan) | 1240000381 | @dengwenxuan2024 | Benchmark runners (`run1_local.sh`, `run2_local.sh`, E2 concurrent runner), raw logs |
-| 苏弘雨 (Su Hongyu) | 1240001242 | @suhongyu1220 | Aggregation/plotting pipeline, deviations tracking, Extension E3 analysis |
+| 苏弘雨 (Su Hongyu) | 1240001242 | @suhongyu1220 | Aggregation/plotting pipeline, deviations tracking, Extension E2 analysis |
 | 张涵韵 (Zhang Hanyun) | 1240000650 | @hanyun820 | State A/B/C runs on bare-metal machine, Extension E3 data, charts |
 
 Every member pushed substantive commits from their own GitHub account, consistent with the contribution statement in the Final Report.
