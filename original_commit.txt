@@ -1,3 +1,4 @@
-Original LEBench repo commit:
+Original LEBench repo: https://github.com/LinuxPerfStudy/LEBench
+Original LEBench repo commit (pinned):
 6aa7801
 6aa7801a107d26e45eb65c7d827c7ea08059a3d3

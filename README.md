@@ -1,122 +1,239 @@
-
-```markdown
 # CS340 LEBench Replication: KPTI & PCID Overhead Analysis
 
-> **Course Project**: CS340 Operating Systems — Paper Replication  
-> **Reference Paper**: *An Analysis of Performance Evolution of Linux’s Core Operations* (SOSP 2019, LEBench)  
-> **Upstream Baseline**: Exact upstream LEBench commit recorded in [`original_commit.txt`](./original_commit.txt)
+> **Course Project**: CS340 Operating Systems — Paper Replication
+> **Reference Paper**: Xiang (Jenny) Ren, Kirk Rodrigues, Luyuan Chen, Camilo Vega, Michael Stumm, Ding Yuan. *An Analysis of Performance Evolution of Linux's Core Operations*. SOSP 2019.
+> **Upstream Benchmark**: [LinuxPerfStudy/LEBench](https://github.com/LinuxPerfStudy/LEBench), pinned at commit `6aa7801a107d26e45eb65c7d827c7ea08059a3d3` (recorded in [`original_commit.txt`](./original_commit.txt), fetched automatically by [`scripts/setup_lebench.sh`](./scripts/setup_lebench.sh)).
+> **Final version**: tagged `v1.0`.
 
 ---
 
 ## 1. Group Members
 
-* 郝晨熙 (`1240014126`)
-* 邓雯煊 (`1240000381`)
-* 苏弘雨 (`1240001242`)
-* 张涵韵 (`1240000650`)
+| Name | Student ID | GitHub | Main contributions |
+|---|---|---|---|
+| 郝晨熙 (Hao Chenxi) | 1240014126 | @ChenxiHao-creator | Repo setup, README, Extension E1 (KPTI dilution curve), logs |
+| 邓雯煊 (Deng Wenxuan) | 1240000381 | @dengwenxuan2024 | Benchmark runners (`run1_local.sh`, `run2_local.sh`, E2 concurrent runner), raw logs |
+| 苏弘雨 (Su Hongyu) | 1240001242 | @suhongyu1220 | Aggregation/plotting pipeline, deviations tracking, Extension E3 analysis |
+| 张涵韵 (Zhang Hanyun) | 1240000650 | @hanyun820 | State A/B/C runs on bare-metal machine, Extension E3 data, charts |
+
+Every member pushed substantive commits from their own GitHub account, consistent with the contribution statement in the Final Report.
 
 ---
 
-## 2. Project Overview & Experiment Design
+## 2. Project Overview
 
 This repository replicates the **LEBench** syscall microbenchmark (SOSP 2019) to quantify the performance overhead caused by **Kernel Page-Table Isolation (KPTI)** and evaluate the hardware mitigation provided by **Process-Context Identifiers (PCID)**.
 
-All experiments run on fixed hardware with a single kernel version under strict single-variable control, varying only kernel boot parameters:
+All experiments run with a single kernel version per machine under strict single-variable control, varying **only** kernel boot parameters:
 
-### Direction 1: KPTI Latency Penalty Across Read Working Set Sizes (Paper Fig. 1 & Sec. 4.1.1)
-* **Comparison**: `pti=off` (**State A**) vs. `pti=on` (**State B**)
-* **Workloads**: `small-read` (1 page), `med-read` (10 pages), and `big-read` (10,000 pages)
-* **Mechanism (Amdahl Dilution Effect)**: Fixed ~400–500 cycle `CR3`-switching overhead per syscall boundary crossing severely inflates `small-read` latency, whereas its relative impact is amortized/diluted in `big-read` workloads where bulk data copying dominates.
+### Direction 1 — KPTI latency penalty across read working-set sizes (paper Fig. 1 & §4.1.1)
 
-### Direction 2: PCID Hardware Mitigation for KPTI Overhead (Paper Fig. 3)
-* **Three Kernel Boot States**:
-  * **State A (`pti=off`)**: Baseline without KPTI.
-  * **State B (`pti=on nopcid`)**: KPTI enabled with PCID disabled (frequent TLB flushes across address-space switches).
-  * **State C (`pti=on`)**: KPTI enabled with default PCID hardware optimization active.
-* **Hardware-Level Evidence**: `perf stat` collects `cycles` and `dTLB-load-misses` alongside latency measurements to connect syscall overhead with microarchitectural TLB behavior.
+* **Comparison**: State A (`pti=off`) vs. State B (`pti=on nopcid`)
+* **Workloads**: `small-read` (1 page), `med-read` (10 pages), `big-read` (10,000 pages)
+* **Mechanism (Amdahl dilution effect)**: the fixed ~400–500-cycle `CR3`-switching cost of each KPTI boundary crossing severely inflates `small-read` latency, while its relative impact is diluted in `big-read` workloads where bulk data copying dominates.
+
+### Direction 2 — PCID hardware mitigation for KPTI overhead (paper Fig. 3)
+
+Three kernel boot states, same kernel, same machine — boot parameter is the only variable:
+
+| State | Boot parameters | Meaning |
+|---|---|---|
+| **A** | `pti=off nopcid nomodeset` | Baseline without KPTI |
+| **B** | `pti=on nopcid nomodeset` | KPTI on, PCID disabled (TLB flush on every address-space switch) |
+| **C** | `pti=on nomodeset` | KPTI on, PCID hardware optimization active |
+
+* **Hardware-level evidence**: `perf stat` collects `cycles` and `dTLB-load-misses` (`cpu/event=0xcb,umask=0x01/`) alongside latency measurements, connecting syscall overhead with microarchitectural TLB behavior.
+
+### Extensions
+
+* **E1 — KPTI dilution curve** (`Extension/extension_dilution.py`): sweep of read working-set sizes with per-machine attribution; outputs `docs/extension_result/extension1_dilution_curve.png` and `extension1_dilution_table.csv`.
+* **E2 — Shared-core runner** (`Extension/extension2_run_one_concurrent.sh`): runs one LEBench instance pinned to a chosen core (`taskset`) under `perf stat`; two copies launched concurrently produce the E3 shared-core scenario.
+* **E3 — Two LEBench instances sharing one core** (`Extension/extension3/`): B/C × 2 rounds × 2 instances, with solo baselines; quantifies how core sharing amplifies KPTI cost and whether the PCID advantage survives contention (`E3_analysis.md`, `E3_Shared_Core_Analysis.xlsx`, `E3_Shared_Core_Results.png`).
 
 ---
 
 ## 3. Repository Structure
 
-
+```text
 CS340-LEBench-Replication/
 ├── docs/
-│   ├── results/                             # Output tables & comparison charts
-│   │   ├── dir1_ab_kpti_dilution_chart.png  # Direction 1: A vs. B latency & KPTI dilution
-│   │   ├── dir2_bc_hw_counters.png          # Direction 2: B vs. C cycles & dTLB-load-misses
-│   │   ├── dir2_bc_read_latency.png         # Direction 2: B vs. C read latency comparison
-│   │   └── KPTI Latency & PCID Mitigation...# Combined analysis workbook / summary
-│   ├── deviations.md                        # Differences between replication and original paper
-│   ├── env_checklist.md                     # Hardware & kernel environment checklist
-│   └── reading_notes.md                     # Paper reading notes
-├── logs/                                    # Intermediate run logs & perf outputs
-│   ├── dengwenxuan/
-│   ├── haochenxi/
-│   ├── perf_All/
-│   ├── suhongyu/
-│   └── zhanghanyun/
-├── scripts/                                 # Benchmark runners, aggregation & plotting
-│   ├── direction_combined_barchart_code.py   # Generates comparison charts from Excel sheets
-│   ├── direction_combined_table_code.py      # Aggregates & deduplicates group results to Excel
-│   ├── plot_result.py                       # Log parsing & plotting utility
-│   ├── precheck.sh                          # Pre-run environment validation script
-│   ├── run1_local.sh                        # Direction 1 benchmark runner
-│   └── run2_local.sh                        # Direction 2 benchmark runner
+│   ├── results/                  # Final tables & comparison charts
+│   │   ├── Direction2_PCID_Analysis.xlsx   # Regenerated by scripts/direction_combined_table_code.py
+│   │   ├── KPTI Latency & PCID Mitigation Results for Various Read Working Set Sizes.xlsx
+│   │   ├── dir1_ab_kpti_dilution_chart.png
+│   │   ├── dir2_bc_hw_counters.png
+│   │   └── dir2_bc_read_latency.png
+│   ├── extension_result/         # E1 outputs
+│   │   ├── extension1_dilution_curve.png
+│   │   └── extension1_dilution_table.csv
+│   ├── deviations.md             # Every deviation from the paper setup, with evidence
+│   ├── env_checklist.md          # What each precheck item records and why
+│   └── reading_notes.md          # Paper reading notes
+├── Extension/
+│   ├── extension_dilution.py     # E1 dilution-curve generator
+│   ├── extension2_run_one_concurrent.sh  # E2/E3 single-instance shared-core runner
+│   └── extension3/               # E3 raw inputs + analysis (fio/perf outputs, env records)
+├── logs/                         # Raw run logs, per-member CSVs and perf stat outputs
+│   ├── dengwenxuan/  haochenxi/  suhongyu/  zhanghanyun/
+│   ├── Extention_log/            # E3 shared-core run logs (stateB/stateC × run × instance)
+│   └── perf_All/                 # Pooled perf stat outputs
+├── scripts/
+│   ├── setup_lebench.sh          # Fetch upstream LEBench at the pinned commit and build it
+│   ├── precheck.sh               # Environment validation before every run
+│   ├── run1_local.sh             # Direction 1 runner
+│   ├── run2_local.sh             # Direction 2 runner (adds perf stat collection)
+│   ├── plot_result.py            # Single-run log parser / plotter
+│   ├── direction_combined_table_code.py    # Group aggregation -> Excel workbook
+│   └── direction_combined_barchart_code.py # Workbook -> comparison charts
 ├── .gitignore
-├── original_commit.txt                      # Exact commit hash of upstream LEBench
+├── LICENSE                       # License of this repository's own work
+├── NOTICE.md                     # Upstream LEBench credit & Apache-2.0 notice
+├── original_commit.txt           # Exact upstream commit hash
+├── Makefile
 └── README.md
-
 ```
 
 ---
 
-## 4. Core Scripts & Processing Logic
+## 4. Pinned Environment
 
-### Benchmark Execution & Precheck
+Benchmark results are highly sensitive to the environment; the following configuration is the one all reported numbers were produced on. Reproduce on the same pinned setup wherever possible.
 
-* `scripts/precheck.sh`: Checks environment readiness and kernel/CPU state prior to running benchmarks.
-* `scripts/run1_local.sh` & `scripts/run2_local.sh`: Execute the local LEBench runs for Direction 1 and Direction 2, producing raw logs and `perf` records.
-* `scripts/plot_result.py`: Parses benchmark outputs and plots results for individual/local inspection.
+| Item | Machines 1–2 (VM) | Machine 3 (bare metal) |
+|---|---|---|
+| Role | States A, B, C runs (members Deng/Su/Hao) | States A, B, C runs (member Zhang) |
+| OS | Ubuntu 18.04.6 LTS (bionic) | Ubuntu 22.04.5 LTS (jammy) |
+| Kernel | `4.15.0-041500-generic` (mainline-style build) | `6.8.0-149-generic` |
+| Hypervisor | VMware Workstation on Windows 11 host; `systemd-detect-virt` → `vmware` | none (`systemd-detect-virt` → `none`) |
+| CPU | 13th Gen Intel Core i9-13900H exposed as vCPU; flags include `pcid invpcid invpcid_single pti` | Intel Core Ultra 5 125H (Meteor Lake); flags include `pti invpcid` |
+| Memory / disk | VM allocated (see `docs/deviations.md` D06) | 30 GiB RAM + 2 GiB swap; 953.9 GB NVMe SSD |
+| Python | 3.x (analysis scripts only) | 3.10.12 |
+| Compiler / build flags | upstream `TEST_DIR/makefile`: `gcc -pthread -O0` (optimization deliberately off, as upstream) | same |
+| Tools | `perf` (linux-tools matching the running kernel), `taskset`, `fio` | same |
 
-### Group Data Aggregation & Deduplication (`direction_combain_table_code.py` / Direction 2 Pipeline)
-
-* Extracts `read` test latencies from each member's `*_data.csv`, determining the actual experimental state from the real kernel `cmdline` recorded inside the `.log` file.
-* Extracts hardware counters (`cycles`, `dTLB-load-misses`, and elapsed time) from `logs/perf_All/`, member `perf` files, and inline `perf` outputs inside `.log` files.
-* Deduplicates by `(member, state)` and across counter sources so each `(member, state)` pair is counted once.
-* Exports `docs/Direction2_PCID_Analysis.xlsx` containing `Latency` and `HW Counters` sheets, group **mean** and **standard deviation**, `B-vs-A` / `C-vs-A` / `C-vs-B` comparisons, and reference comparisons against the paper.
-
-### Comparison Chart Generation (`direction_combain_barchart_code.py`)
-
-* Reads the `Latency` and `HW Counters` sheets produced by the table aggregation script and outputs three comparison figures into `docs/results/`:
-* `docs/results/dir1_ab_kpti_dilution_chart.png`: **State A vs. State B** read latency and KPTI dilution effect.
-* `docs/results/dir2_bc_read_latency.png`: **State B vs. State C** read latency showing PCID mitigation.
-* `docs/results/dir2_bc_hw_counters.png`: **State B vs. State C** comparison of `CPU cycles` and `dTLB-load-misses`.
-
-
+Environment evidence (cmdline, KPTI status, PCID status, CPU flags, vulnerabilities) is recorded per run inside every `*.log` by `scripts/precheck.sh`, and per machine in `docs/deviations.md` (D03–D10, D27) and `Extension/extension3/env_{A,B}.txt`.
 
 ---
 
-## 5. Logs & Documentation Notes
+## 5. Setup on a Clean Machine
 
-* **`logs/`**: Stores intermediate execution logs per member (`dengwenxuan/`, `haochenxi/`, `suhongyu/`, `zhanghanyun/`) and centralized `perf` outputs (`perf_All/`) used as inputs for aggregation and plotting.
-* **`docs/`**: Houses reference notes (`reading_notes.md`), environment records (`env_checklist.md`), replication vs. paper differences (`deviations.md`), and final figures/tables under `docs/results/`.
+### 5.1 Prerequisites
+
+* A Linux machine (or VM) with GRUB and sudo, bootable into the target kernel(s).
+* `git`, `gcc`, `make`, `perf` (package `linux-tools-<kernel-version>`), `taskset` (util-linux), `fio` (Extension 3 only).
+* Python 3 with `pandas` and `openpyxl` (analysis only):
+
+```bash
+pip3 install pandas openpyxl
+```
+
+### 5.2 Kernel boot states
+
+Edit `/etc/default/grub`, set `GRUB_TIMEOUT_STYLE=menu`, `GRUB_TIMEOUT=10`, and pin the boot command line for each state (then `sudo update-grub` and reboot into the state):
+
+| State | `GRUB_CMDLINE_LINUX_DEFAULT` |
+|---|---|
+| A | `quiet splash pti=off nopcid nomodeset` |
+| B | `quiet splash pti=on nopcid nomodeset` |
+| C | `quiet splash pti=on nomodeset` |
+
+Verify after each boot with `bash scripts/precheck.sh` (records kernel, cmdline, KPTI/PCID status into the run log).
+
+### 5.3 Obtain and build the benchmark (scripted)
+
+Workloads and inputs are obtained entirely by script — nothing is committed from upstream:
+
+```bash
+bash scripts/setup_lebench.sh        # clones LinuxPerfStudy/LEBench at the pinned commit, builds OS_Eval
+```
+
+`LEBENCH_DIR` (default `~/LEBench`) and `LEBENCH_COMMIT` are overridable via environment variables.
 
 ---
 
 ## 6. How to Run
 
+All commands are relative paths from the repository root — no path is hard-coded; every directory is overridable via environment variables (`LEBENCH_DIR`, `WORKSPACE_DIR`, `LOG_DIR`, `KVERSION`; `KVERSION` defaults to the running kernel's `uname -r`).
+
+### 6.1 Benchmark runs (requires sudo; run once per boot state)
+
 ```bash
-bash scripts/precheck.sh
-bash scripts/run1_local.sh
-bash scripts/run2_local.sh
-python3 scripts/direction_combain_table_code.py
-python3 scripts/direction_combain_barchart_code.py
-
+# Boot into the desired state (A/B/C, see §5.2), then:
+bash scripts/precheck.sh                       # sanity-check the environment
+bash scripts/run1_local.sh stateA_run1         # Direction 1 run (state A)
+bash scripts/run2_local.sh stateB_run1         # Direction 2 run (state B, with perf stat)
+bash scripts/run2_local.sh stateC_run1         # Direction 2 run (state C, with perf stat)
 ```
 
+Repeat each state at least twice (paper: 10,000 repetitions per test inside one run, K-best K=5 tolerance 5%; we use ≥2 full runs per state per machine, see `docs/deviations.md` D11).
+
+* **Outputs per run**: `logs/<member>/<tag>.log` (full LEBench output + precheck + perf report), `logs/<member>/<tag>_data.csv` (per-test latencies), `logs/<member>/<tag>_perf_stat.txt` (Direction 2).
+* **Expected runtime**: one full `OS_Eval` run takes **≈ 90–100 minutes** wall clock (measured: 5,880–6,000 s); `precheck.sh` takes seconds.
+
+### 6.2 Aggregate group results and generate charts
+
+```bash
+python3 scripts/direction_combined_table_code.py     # logs/ -> docs/results/*.xlsx (Latency + HW Counters)
+python3 scripts/direction_combined_barchart_code.py  # xlsx -> docs/results/dir1_ab_*.png, dir2_bc_*.png
 ```
 
+* **Outputs**: `docs/results/Direction2_PCID_Analysis.xlsx` (regenerated workbook with `Dir2 Latency` and `Dir2 HW Counters` sheets), plus `dir1_ab_kpti_dilution_chart.png`, `dir2_bc_read_latency.png`, `dir2_bc_hw_counters.png`. The curated combined workbook `KPTI Latency & PCID Mitigation Results for Various Read Working Set Sizes.xlsx` is kept in the same directory.
+* **Expected runtime**: under 1 minute. The aggregation script determines each run's true state from the recorded kernel cmdline inside its `.log`, deduplicates by `(member, state)`, and emits group mean / stdev with `B-vs-A`, `C-vs-A`, `C-vs-B` comparisons.
 
+### 6.3 Extensions
+
+```bash
+python3 Extension/extension_dilution.py                 # E1: dilution curve -> docs/extension_result/
+# E2/E3 shared-core experiment (per instance; run two concurrently, bound to the same core):
+bash Extension/extension2_run_one_concurrent.sh stateB_shared_run1 i1 0
 ```
 
+Analysis write-up: `Extension/extension3/E3_analysis.md`.
+
+### 6.4 Makefile shortcuts
+
+```bash
+make setup       # = scripts/setup_lebench.sh
+make precheck
+make run1 TAG=stateA_run1
+make run2 TAG=stateB_run1
+make aggregate   # table aggregation
+make charts      # chart generation
+```
+
+---
+
+## 7. Results
+
+Final aggregated results are in [`docs/results/`](./docs/results/):
+
+* **Direction 1** (`dir1_ab_kpti_dilution_chart.png`): KPTI inflates `small-read` latency by roughly an order of magnitude, and the relative penalty shrinks as the working set grows — the Amdahl dilution effect, matching the paper's Fig. 1 direction.
+* **Direction 2** (`dir2_bc_read_latency.png`, `dir2_bc_hw_counters.png`): enabling PCID (C vs B) restores most of the KPTI penalty on small reads (group C-vs-B ≈ −55% latency), cutting whole-run `cycles` by ~29% and `dTLB-load-misses` by ~25% — consistent with the paper's Fig. 3.
+* **Extension E3**: under two-instance core sharing, PCID's absolute advantage survives (~1.9 µs/round-trip) while contention narrows the relative C-vs-B gap; details in `Extension/extension3/E3_analysis.md`.
+
+All differences between our setup and the paper (hardware generation gap, VM vs. bare metal, kernel version outside 3.0–4.20, cross-machine pooling) are documented with evidence in [`docs/deviations.md`](./docs/deviations.md).
+
+---
+
+## 8. Upstream Credit & License
+
+* The benchmark under test is **LEBench** by Xiang (Jenny) Ren, Kirk Rodrigues, Luyuan Chen and Camilo Vega (University of Toronto), from the SOSP 2019 paper *An Analysis of Performance Evolution of Linux's Core Operations*.
+* Upstream repository: <https://github.com/LinuxPerfStudy/LEBench>, pinned at commit `6aa7801a107d26e45eb65c7d827c7ea08059a3d3` (see [`original_commit.txt`](./original_commit.txt)).
+* Upstream is licensed under the **Apache License, Version 2.0** (copyright University of Toronto); upstream code is **not** redistributed in this repository — it is fetched at the pinned commit by `scripts/setup_lebench.sh`. Full notice: [`NOTICE.md`](./NOTICE.md).
+* This repository's own scripts, docs and results are licensed under the MIT License (see [`LICENSE`](./LICENSE)).
+
+## 9. Files Added / Modified Relative to Upstream
+
+Upstream LEBench sources are used **unmodified**; this repository contains only our own tooling and data on top of it:
+
+* `scripts/` — all benchmark runners, precheck, aggregation and plotting scripts (ours).
+* `Extension/` — E1/E2/E3 extension code and analysis (ours).
+* `docs/`, `logs/` — notes, deviation records, raw run logs and final results (ours).
+* `Makefile`, `README.md`, `LICENSE`, `NOTICE.md`, `.gitignore`, `original_commit.txt` (ours).
+
+---
+
+## 10. References
+
+1. Ren, Rodrigues, Chen, Vega, Stumm, Yuan. *An Analysis of Performance Evolution of Linux's Core Operations.* SOSP 2019. <https://dl.acm.org/doi/10.1145/3341301.3359640>
+2. LEBench upstream: <https://github.com/LinuxPerfStudy/LEBench>

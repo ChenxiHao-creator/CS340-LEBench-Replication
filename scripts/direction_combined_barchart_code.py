@@ -3,9 +3,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-XLSX_PATH = os.path.join(BASE_DIR, 'KPTI_Overhead_Analysis.xlsx')
-OUT_DIR = BASE_DIR
+# Anchor all paths to the repository root so the script works from any cwd.
+# Reads the workbook produced by direction_combined_table_code.py and writes
+# final figures into docs/results/.
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+XLSX_PATH = os.path.join(BASE_DIR, 'docs', 'results', 'Direction2_PCID_Analysis.xlsx')
+OUT_DIR = os.path.join(BASE_DIR, 'docs', 'results')
 
 STATE_COLORS = {
     'A': '#2ca02c',
@@ -87,7 +90,7 @@ def main():
                      ha='center', va=va, fontsize=9)
 
     plt.tight_layout()
-    p1 = os.path.join(OUT_DIR, 'ab_kpti_dilution_chart.png')
+    p1 = os.path.join(OUT_DIR, 'dir1_ab_kpti_dilution_chart.png')
     plt.savefig(p1, dpi=300); plt.close()
     print(f"Chart saved to '{p1}'")
 

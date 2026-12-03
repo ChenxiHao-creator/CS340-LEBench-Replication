@@ -12,13 +12,16 @@ from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.utils.dataframe import dataframe_to_rows
 
+# Anchor all paths to the repository root so the script works from any cwd.
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 LOG_DIRS = [
-    'logs/dengwenxuan',
-    'logs/haochenxi',
-    'logs/suhongyu',
-    'logs/zhanghanyun'
+    os.path.join(REPO_ROOT, 'logs', 'dengwenxuan'),
+    os.path.join(REPO_ROOT, 'logs', 'haochenxi'),
+    os.path.join(REPO_ROOT, 'logs', 'suhongyu'),
+    os.path.join(REPO_ROOT, 'logs', 'zhanghanyun')
 ]
-PERF_POOL_DIR = 'logs/perf_All'
+PERF_POOL_DIR = os.path.join(REPO_ROOT, 'logs', 'perf_All')
 
 READ_TESTS = ['small read', 'mid read', 'big read', 'huge read']
 STATES = ['stateA', 'stateB', 'stateC']
@@ -432,7 +435,7 @@ def main():
             df_cnt, highlight_cols=[6, 9, 10])
 
     if wb.sheetnames:
-        file_path = "docs/Direction2_PCID_Analysis.xlsx"
+        file_path = os.path.join(REPO_ROOT, "docs", "results", "Direction2_PCID_Analysis.xlsx")
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
         wb.save(file_path)
         print(f"\nSuccess! Excel file generated at: {file_path}")
